@@ -1041,9 +1041,10 @@ static struct retro_core_option_v2_definition kOptionDefinitions[] = {
 		{{"0", nullptr}, {"1", nullptr}, {"2", nullptr}, {"3", nullptr}, {"4", nullptr},
 			{nullptr, nullptr}}, "2"},
 	{"armsx2_show_fps", "Show FPS", "Show FPS",
-		"Draws the internal framerate on screen.",
+		"Draws the internal framerate on screen. Detailed adds speed, each thread's load, GPU time, the resolution, "
+		"GS statistics and a frame-time graph.",
 		nullptr, "video",
-		{{"disabled", nullptr}, {"enabled", nullptr}, {nullptr, nullptr}}, "disabled"},
+		{{"disabled", nullptr}, {"enabled", nullptr}, {"detailed", "Detailed"}, {nullptr, nullptr}}, "disabled"},
 	{"armsx2_ee_cycle_rate", "EE Cycle Rate", "EE Cycle Rate",
 		"Underclocks or overclocks the emulated Emotion Engine. Below 100% speeds up emulation but can "
 		"cause stutter or breakage; above 100% can smooth out games with internal slowdown.",
@@ -1131,7 +1132,7 @@ static struct retro_variable kCoreVariables[] = {
 	{"armsx2_texture_filtering", "Texture filtering; Bilinear (PS2)|Nearest|Bilinear (Forced)|Bilinear (Forced excluding sprites)"},
 	{"armsx2_anisotropic_filtering", "Anisotropic filtering; 0|2|4|8|16"},
 	{"armsx2_sw_threads", "Software renderer threads; 2|0|1|3|4"},
-	{"armsx2_show_fps", "Show FPS on screen; disabled|enabled"},
+	{"armsx2_show_fps", "Show FPS on screen; disabled|enabled|detailed"},
 	{"armsx2_ee_cycle_rate", "EE cycle rate; 100%|50%|60%|75%|130%|180%|300%"},
 	{"armsx2_ee_cycle_skip", "EE cycle skip; disabled|mild|moderate|maximum"},
 	{"armsx2_hw_download_mode", "Hardware download mode; Accurate|Disable Readbacks|Unsynchronized|Disabled"},
@@ -1248,7 +1249,13 @@ static void ApplyCoreOptions(bool startup)
 
 		var = {"armsx2_show_fps", nullptr};
 		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
-			s_base_settings->SetBoolValue("EmuCore/GS", "OsdShowFPS", !std::strcmp(var.value, "enabled"));
+		{
+			const bool detailed = !std::strcmp(var.value, "detailed");
+			s_base_settings->SetBoolValue("EmuCore/GS", "OsdShowFPS", detailed || !std::strcmp(var.value, "enabled"));
+			for (const char* key : {"OsdShowSpeed", "OsdShowVPS", "OsdShowCPU", "OsdShowGPU", "OsdShowResolution",
+					 "OsdShowGSStats", "OsdShowFrameTimes", "OsdShowHardwareInfo"})
+				s_base_settings->SetBoolValue("EmuCore/GS", key, detailed);
+		}
 
 		var = {"armsx2_aspect_ratio", nullptr};
 		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
