@@ -12,6 +12,7 @@ in every file. Like both of them, OVRK X2X is licensed under the GNU General Pub
 ## What OVRK X2X changes
 - The libretro core is named OVRK X2X (`ovrkx2x_libretro`), and its version names the ARMSX2 revision it is built on.
 - Fixes a crash on leaving a game with the OpenGL renderer: once the frontend has destroyed the GL context, the GS no longer draws or presents frames into the freed buffers (`GSDevice::IsContextLost`).
+- Fixes the app aborting when a game is closed: `retro_unload_game` left the VM in Stopping as the CPU thread's loop exited, so `VMManager::Shutdown` never ran and the VM's threads outlived the core. The CPU thread now shuts a Stopping VM down, and `retro_deinit` finishes an unload the frontend skipped.
 
 ## Building the Android core
 Inside Linux (Ubuntu 24.04 under WSL2 works), with the Android NDK r27c:
