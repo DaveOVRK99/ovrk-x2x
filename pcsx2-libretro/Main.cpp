@@ -1558,6 +1558,8 @@ static GLuint s_gl_present_fbo = 0;
 static void OnGLContextReset(void)
 {
 	// Runs on: the frontend's video thread, with its context current.
+	if (GLLibretro::HasFrontendContext())
+		log_cb(RETRO_LOG_WARN, "context_reset without context_destroy: the frontend replaced its GL context without warning.\n");
 	Error error;
 	if (!GLLibretro::CaptureFrontendContext(&error))
 	{

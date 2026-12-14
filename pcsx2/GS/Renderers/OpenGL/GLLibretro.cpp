@@ -89,6 +89,22 @@ namespace GLLibretro
 		s_share_is_gles = false;
 	}
 
+	bool FrontendGone()
+	{
+#if !defined(_WIN32)
+		// Released while still Active: context_destroy gave up waiting for the GS thread
+		// to let go, so the context it holds is as good as gone.
+		if (s_backend == Backend::None)
+			return Active;
+		if (s_backend != Backend::EGL || !s_display || !s_share_context)
+			return false;
+		EGLint id = 0;
+		return eglQueryContext(static_cast<EGLDisplay>(s_display), static_cast<EGLContext>(s_share_context), EGL_CONFIG_ID, &id) == EGL_FALSE;
+#else
+		return false;
+#endif
+	}
+
 	bool HasFrontendContext()
 	{
 		return s_backend != Backend::None;

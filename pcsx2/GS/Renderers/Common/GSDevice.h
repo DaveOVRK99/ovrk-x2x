@@ -2119,6 +2119,8 @@ public:
 	/// True once the device's graphics objects are gone because the context was lost (the libretro frontend
 	/// destroyed it while the VM was still stopping). Nothing may be drawn or presented after that. (OVRK X2X)
 	virtual bool IsContextLost() const { return false; }
+	// Once a frame, on the GS thread: notice a context that died without warning. (OVRK X2X)
+	virtual void PollContextLoss() {}
 
 	/// Destroys the surface we're currently drawing to.
 	virtual void DestroySurface() = 0;

@@ -62,6 +62,7 @@ namespace GLLibretro
 	inline bool ConsumeFrame(Frame*) { return false; }
 	inline bool HasFrame() { return false; }
 	inline bool WaitForFrame(u32) { return false; }
+	inline bool FrontendGone() { return false; }
 	inline void SetPacing(bool) {}
 	inline void AbortPacing() {}
 	inline void Shutdown() {}
@@ -109,6 +110,9 @@ namespace GLLibretro
 	// While pacing, waits up to timeout_us for the GS thread to publish a frame.
 	// True if one is ready (or was already).
 	bool WaitForFrame(u32 timeout_us);
+	// True once the captured frontend context no longer answers (its display was
+	// terminated under us, with no context_destroy first). Cheap: one EGL query.
+	bool FrontendGone();
 
 	// Frame pacing: when enabled, PublishFrame blocks the GS thread until
 	// retro_run consumes the frame - the frontend's retro_run cadence becomes

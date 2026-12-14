@@ -208,6 +208,7 @@ public:
 	// whether a replacement device can be built on this thread at all.
 	bool AbandonContext(bool still_valid);
 	bool IsContextLost() const override { return m_objects_destroyed; }
+	void PollContextLoss() override;
 
 private:
 	GLuint m_fbo = 0; // frame buffer container

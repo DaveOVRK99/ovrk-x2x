@@ -861,6 +861,22 @@ bool GSDeviceOGL::AbandonContext(bool still_valid)
 	return m_context_released;
 }
 
+// The frontend can terminate its EGL display without calling context_destroy first
+// (libretrodroid does, when its view leaves the window). The GS context shares that
+// display, so from then on every GL object here is freed driver memory: a draw writes
+// into an unmapped buffer. Checked once a frame; past it nothing touches GL again,
+// teardown included (the objects are left to the dead driver rather than deleted
+// through it). The window between this check and the frame's last GL call remains,
+// which only the frontend can close. (OVRK X2X)
+void GSDeviceOGL::PollContextLoss()
+{
+	if (m_objects_destroyed || !GLLibretro::FrontendGone())
+		return;
+	Console.Error("GL: the frontend's context went away without context_destroy; the GS stops drawing.");
+	AbandonContext(false);
+	m_objects_destroyed = true;
+}
+
 // Everything this device owns in the GL context, freed in one place so that both
 // the ordinary teardown and the context-loss one delete through a live context.
 // Runs once: whichever of the two gets here first does the work.
