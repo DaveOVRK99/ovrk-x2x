@@ -1085,6 +1085,10 @@ static GSVector4 RemotePlayArea(const GSVector4& draw_rect)
 
 void GSRenderer::VSync(u32 field, bool registers_written, bool idle_frame)
 {
+	// The context went away while the VM stops (leaving a game): no frame can be built or shown. (OVRK X2X)
+	if (g_gs_device && g_gs_device->IsContextLost())
+		return;
+
 	s_vsync_count++;
 
 	if (GSConfig.ShouldDump(s_n, g_perfmon.GetFrame()))

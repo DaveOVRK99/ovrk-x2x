@@ -4324,6 +4324,10 @@ bool GSRendererHW::TryResolveDeferredScratchAlias(const GIFRegTEX0& TEX0, const 
 
 void GSRendererHW::Draw()
 {
+	// Same as VSync: the GL objects a draw needs are already freed. (OVRK X2X)
+	if (g_gs_device->IsContextLost())
+		return;
+
 	m_draw_color_dispatch_accepted = false;
 	// A draw that returns before its targets are known leaves no row run behind it.
 	const bool row_run_open = m_row_run.open;

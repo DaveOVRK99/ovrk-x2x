@@ -1455,7 +1455,7 @@ static void ApplyCoreOptions(bool startup)
 static const VkApplicationInfo* GetVulkanApplicationInfo(void)
 {
 	static VkApplicationInfo app_info{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-	app_info.pApplicationName = "ARMSX2";
+	app_info.pApplicationName = "OVRK X2X";
 	app_info.applicationVersion = VK_MAKE_VERSION(2, 0, 0);
 	app_info.pEngineName = "ARMSX2";
 	app_info.engineVersion = VK_MAKE_VERSION(2, 0, 0);
@@ -1812,8 +1812,10 @@ RETRO_API void retro_deinit(void)
 RETRO_API void retro_get_system_info(struct retro_system_info* info)
 {
 	std::memset(info, 0, sizeof(*info));
-	info->library_name = "ARMSX2";
-	info->library_version = GIT_REV;
+	// OVRK X2X is a fork of ARMSX2 (itself a fork of PCSX2); the version names the ARMSX2 revision it is built on.
+	static const std::string s_version = std::string("1.0 (fork of ARMSX2 ") + GIT_REV + ")";
+	info->library_name = "OVRK X2X";
+	info->library_version = s_version.c_str();
 	info->valid_extensions = "elf|iso|ciso|chd|cso|zso|bin|mdf|nrg|dump|gz|img|irx|m3u";
 	info->need_fullpath = true;
 	info->block_extract = true;

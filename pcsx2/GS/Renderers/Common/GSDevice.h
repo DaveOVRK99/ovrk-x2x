@@ -2116,6 +2116,10 @@ public:
 	/// Returns true if we have a window we're rendering into.
 	virtual bool HasSurface() const = 0;
 
+	/// True once the device's graphics objects are gone because the context was lost (the libretro frontend
+	/// destroyed it while the VM was still stopping). Nothing may be drawn or presented after that. (OVRK X2X)
+	virtual bool IsContextLost() const { return false; }
+
 	/// Destroys the surface we're currently drawing to.
 	virtual void DestroySurface() = 0;
 
