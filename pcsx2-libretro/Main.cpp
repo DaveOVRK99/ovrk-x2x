@@ -1073,6 +1073,17 @@ static struct retro_core_option_v2_definition kOptionDefinitions[] = {
 		"Fast and safe for most games.",
 		nullptr, "performance",
 		{{"enabled", nullptr}, {"disabled", nullptr}, {nullptr, nullptr}}, "enabled"},
+	// OVRK X2X: ARMSX2's own tuning, on by default so every game tunes itself to the device it runs on.
+	{"armsx2_autotune", "Auto-tune", "Auto-tune",
+		"Tries one speed fix at a time while a game runs slowly, keeps what helped and saves it in the game's own "
+		"settings, so the game starts tuned the next time.",
+		nullptr, "performance",
+		{{"enabled", nullptr}, {"disabled", nullptr}, {nullptr, nullptr}}, "enabled"},
+	{"armsx2_dynamic_ee_cycle_rate", "Dynamic EE cycle rate", "Dynamic EE cycle rate",
+		"Underclocks the emulated EE only while a game is too slow to keep full speed, and gives the speed back "
+		"when it can.",
+		nullptr, "performance",
+		{{"enabled", nullptr}, {"disabled", nullptr}, {nullptr, nullptr}}, "enabled"},
 	{"armsx2_bios", "BIOS (restart)", "BIOS (restart)",
 		"Which BIOS image from <system>/pcsx2/bios to boot. Auto picks the first valid image.",
 		nullptr, "system",
@@ -1126,6 +1137,8 @@ static struct retro_variable kCoreVariables[] = {
 	{"armsx2_hw_download_mode", "Hardware download mode; Accurate|Disable Readbacks|Unsynchronized|Disabled"},
 	{"armsx2_vu1_thread", "VU1 thread; auto|on|off"},
 	{"armsx2_instant_vu1", "Instant VU1; enabled|disabled"},
+	{"armsx2_autotune", "Auto-tune; enabled|disabled"},
+	{"armsx2_dynamic_ee_cycle_rate", "Dynamic EE cycle rate; enabled|disabled"},
 	{"armsx2_bios", "BIOS (restart); auto"},
 	{"armsx2_fast_boot", "Fast boot; enabled|disabled"},
 	{"armsx2_cheats", "Enable cheats; disabled|enabled"},
@@ -1401,6 +1414,14 @@ static void ApplyCoreOptions(bool startup)
 		var = {"armsx2_instant_vu1", nullptr};
 		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
 			s_base_settings->SetBoolValue("EmuCore/Speedhacks", "vu1Instant", !std::strcmp(var.value, "enabled"));
+
+		var = {"armsx2_autotune", nullptr};
+		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+			s_base_settings->SetBoolValue("EmuCore", "AutoTune", !std::strcmp(var.value, "enabled"));
+
+		var = {"armsx2_dynamic_ee_cycle_rate", nullptr};
+		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+			s_base_settings->SetBoolValue("EmuCore/Speedhacks", "DynamicEECycleRate", !std::strcmp(var.value, "enabled"));
 
 		var = {"armsx2_bios", nullptr};
 		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
